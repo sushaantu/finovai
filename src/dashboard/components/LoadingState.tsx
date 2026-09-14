@@ -13,12 +13,36 @@ import {
 import { cn } from '@/lib/utils'
 import type { DashboardTheme } from '../lib/types'
 import {
+  FINANCE_APP_EMBED_SHELL_CLASS,
   FINANCE_APP_SHELL_CLASS,
   FINANCE_ARTIFACT_CARD_CLASS,
   FINANCE_ARTIFACT_INSET_CLASS,
   FINANCE_ARTIFACT_TILE_CLASS,
   FINANCE_SCROLLBAR_CLASS,
 } from '../lib/styles'
+import { isMobileAppEmbed } from '../lib/mobile-app-embed'
+
+export function DashboardFrame({
+  dashboardTheme,
+  rail,
+  children,
+}: {
+  dashboardTheme: DashboardTheme
+  rail: ReactNode
+  children: ReactNode
+}) {
+  const embed = isMobileAppEmbed()
+  return (
+    <main className={cn('finovai-dashboard min-h-screen text-foreground', embed && 'min-h-0', dashboardTheme === 'dark' && 'dark')}>
+      <div className={embed ? 'min-h-0' : 'min-h-screen p-3 sm:p-5 lg:p-7'}>
+        <div className={embed ? FINANCE_APP_EMBED_SHELL_CLASS : FINANCE_APP_SHELL_CLASS}>
+          {embed ? null : rail}
+          {children}
+        </div>
+      </div>
+    </main>
+  )
+}
 
 interface LoadErrorScreenProps {
   dashboardTheme: DashboardTheme
@@ -31,31 +55,20 @@ interface LoadErrorScreenProps {
 /** Shown when the transactions query failed and we have nothing to render. */
 export function LoadErrorScreen({ dashboardTheme, rail, loadError, onRetry, onSignOut }: LoadErrorScreenProps) {
   return (
-      <main className={cn('finovai-dashboard min-h-screen text-foreground', dashboardTheme === 'dark' && 'dark')}>
-        <div className="min-h-screen p-3 sm:p-5 lg:p-7">
-          <div className={FINANCE_APP_SHELL_CLASS}>
-            {rail}
-
-            <section className={cn('relative min-h-0 min-w-0 overflow-y-auto bg-background', FINANCE_SCROLLBAR_CLASS)}>
-              <div className="flex min-h-full flex-col items-center justify-center gap-4 px-6 py-12 text-center">
-                <h1 className="text-2xl font-semibold tracking-normal">No pudimos cargar tu análisis</h1>
-                <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{loadError}</p>
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  <Button onClick={() => { onRetry() }}>Reintentar</Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      onSignOut()
-                    }}
-                  >
-                    Volver a entrar
-                  </Button>
-                </div>
-              </div>
-            </section>
+    <DashboardFrame dashboardTheme={dashboardTheme} rail={rail}>
+      <section className={cn('relative min-h-0 min-w-0 overflow-y-auto bg-background', FINANCE_SCROLLBAR_CLASS)}>
+        <div className="flex min-h-full flex-col items-center justify-center gap-4 px-6 py-12 text-center">
+          <h1 className="text-2xl font-semibold tracking-normal">No pudimos cargar tu análisis</h1>
+          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{loadError}</p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button onClick={() => { onRetry() }}>Reintentar</Button>
+            <Button variant="outline" onClick={() => { onSignOut() }}>
+              Volver a entrar
+            </Button>
           </div>
         </div>
-      </main>
+      </section>
+    </DashboardFrame>
   )
 }
 
@@ -68,12 +81,8 @@ interface LoadingScreenProps {
 /** Honest skeleton: no fabricated progress, just the real pending state. */
 export function LoadingScreen({ dashboardTheme, rail, activeEmail }: LoadingScreenProps) {
   return (
-      <main className={cn('finovai-dashboard min-h-screen text-foreground', dashboardTheme === 'dark' && 'dark')}>
-        <div className="min-h-screen p-3 sm:p-5 lg:p-7">
-          <div className={FINANCE_APP_SHELL_CLASS} aria-busy="true">
-            {rail}
-
-            <section className={cn('relative min-h-0 min-w-0 overflow-y-auto bg-background', FINANCE_SCROLLBAR_CLASS)}>
+    <DashboardFrame dashboardTheme={dashboardTheme} rail={rail}>
+      <section className={cn('relative min-h-0 min-w-0 overflow-y-auto bg-background', FINANCE_SCROLLBAR_CLASS)}>
               <div className="grid min-h-full gap-6 px-4 py-5 sm:px-6 lg:grid-rows-[auto_minmax(0,1fr)] lg:px-8 lg:py-7">
                 <header className="flex flex-col gap-3 border-b border-border/70 pb-5 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
@@ -169,8 +178,6 @@ export function LoadingScreen({ dashboardTheme, rail, activeEmail }: LoadingScre
                 </div>
               </div>
             </section>
-          </div>
-        </div>
-      </main>
+    </DashboardFrame>
   )
 }

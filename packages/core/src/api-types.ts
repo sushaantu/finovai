@@ -143,6 +143,14 @@ export interface AuthResponse {
   error?: string
 }
 
+export interface AccountDeleteResponse {
+  success: boolean
+  email: string
+  message?: string
+  deletedCredentials?: number
+  deletedTransactions?: number
+}
+
 // --- request payloads ---
 
 export interface ManualTransactionInput {

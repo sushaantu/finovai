@@ -75,6 +75,7 @@ const staticPages: Record<StaticPageSlug, StaticPageData> = {
         title: 'Tus controles',
         body: [
           'Puedes dejar de compartir datos desconectando tus credenciales desde el banco, el proveedor de conexión o FinovAI cuando el control esté disponible.',
+          'Puedes eliminar tu cuenta desde Ajustes. Eso borra tu sesión, movimientos y conexiones bancarias de FinovAI.',
           `Para solicitar acceso, corrección, eliminación u oposición sobre tus datos, escríbenos a ${CONTACT_EMAIL}.`,
         ],
       },

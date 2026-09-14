@@ -1,5 +1,5 @@
 import type {
-  AuthResponse, DashboardResponse, TransactionCategoryResponse, DashboardChatResponse,
+  AccountDeleteResponse, AuthResponse, DashboardResponse, TransactionCategoryResponse, DashboardChatResponse,
   HouseholdResponse, ManualTransactionInput, ProfilePatch,
   SyncfyCredentialsResponse, SyncfySessionResponse, SyncfyCredentialCaptureResponse,
   SyncfyRefreshResponse, SyncfyCredentialDeleteResponse,
@@ -65,6 +65,8 @@ export function createApiClient(config: ApiClientConfig) {
       request<AuthResponse>('/api/auth/verify', post({ email, token, source: 'magic-link' })),
     requestLoginLink: (email: string) =>
       request<AuthResponse>('/api/auth/request-link', post({ email })),
+    deleteAccount: (email: string) =>
+      request<AccountDeleteResponse>('/api/account', { method: 'DELETE', body: JSON.stringify({ email }) }),
 
     // --- finance ---
     getTransactions: (email: string) =>

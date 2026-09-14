@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
-  "workspaces": ["packages/*"],
+  "workspaces": ["packages/*", "apps/*"],
   "scripts": {
     "dev": "bun scripts/dev.ts",
     "dev:sandbox": "bun scripts/dev.ts --sandbox",
@@ -32,7 +32,13 @@
     "db:migrate:local": "wrangler d1 execute finovai-db --file=./worker/schema.sql --local",
     "db:migrate:preview": "wrangler d1 execute DB --env preview --remote --file=./worker/schema.sql --yes",
     "db:migrate:production": "wrangler d1 execute DB --remote --file=./worker/schema.sql --yes",
-    "dev:full": "bun run dev"
+    "dev:full": "bun run dev",
+    "mobile": "bun --cwd apps/mobile start",
+    "mobile:ios": "bun --cwd apps/mobile ios",
+    "mobile:android": "bun --cwd apps/mobile android",
+    "mobile:typecheck": "bun --cwd apps/mobile tsc --noEmit",
+    "mobile:ios:build": "bun --cwd apps/mobile x eas-cli build --platform ios --profile production",
+    "mobile:ios:submit": "bun --cwd apps/mobile x eas-cli submit --platform ios --profile production --latest"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260528.1",
@@ -46,7 +52,9 @@
   "overrides": {
     "qs": "^6.15.2",
     "uuid": "^14.0.0",
-    "ws": "^8.21.0"
+    "ws": "^8.21.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

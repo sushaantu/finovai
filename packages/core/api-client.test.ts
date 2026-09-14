@@ -116,6 +116,17 @@ test('updateTransactionCategory and saveProfile use PATCH', async () => {
   expect(JSON.parse(String(capture.init?.body))).toEqual({ email: 'a@b.co', currency: 'MXN', monthlyIncome: 1000, monthlyBudget: null })
 })
 
+test('deleteAccount sends DELETE /api/account with the email', async () => {
+  const capture: { url?: string; init?: RequestInit } = {}
+  const client = createApiClient({
+    baseUrl: '', getAuthHeaders: () => ({}), fetchImpl: mockFetch(200, { success: true, email: 'a@b.co' }, capture),
+  })
+  await client.deleteAccount('a@b.co')
+  expect(capture.url).toBe('/api/account')
+  expect(capture.init?.method).toBe('DELETE')
+  expect(JSON.parse(String(capture.init?.body))).toEqual({ email: 'a@b.co' })
+})
+
 test('deleteSyncfyCredential sends DELETE with a body', async () => {
   const capture: { url?: string; init?: RequestInit } = {}
   const client = createApiClient({

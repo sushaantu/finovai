@@ -1,3 +1,4 @@
+import { deleteAccountForEmail } from '../lib/account'
 import {
   createDashboardClientSecret,
   ensureDashboardSessionTable,
@@ -306,6 +307,26 @@ export async function handleAuthRoutes(request: Request, env: Env, url: URL): Pr
       }))
 
       return json({ success: true, email: normalizedEmail, clientSecret: verified.clientSecret })
+    }
+
+    if (url.pathname === '/api/account' && request.method === 'DELETE') {
+      const body = (await request.json().catch(() => ({}))) as { email?: string }
+      const normalizedEmail = normalizeSignupEmail(body.email || url.searchParams.get('email'))
+      if (!normalizedEmail) {
+        return error('Correo inválido')
+      }
+
+      const access = await verifyDashboardEmailAccess(env, request, normalizedEmail)
+      if (!access.ok) return error(access.message, access.status)
+
+      const deletion = await deleteAccountForEmail(env, normalizedEmail)
+      return json({
+        success: true,
+        email: normalizedEmail,
+        deletedCredentials: deletion.deletedCredentials,
+        deletedTransactions: deletion.deletedTransactions,
+        message: 'Cuenta eliminada.',
+      })
     }
 
   return null

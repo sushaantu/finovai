@@ -55,6 +55,7 @@ import {
   getDashboardChatChartType,
 } from '../lib/chat'
 import type { DashboardPage } from '../lib/routing'
+import { chatPageShellClass, isMobileAppEmbed } from '../lib/mobile-app-embed'
 import { useDashboardModel, type DashboardModelOptions } from '../lib/use-dashboard-model'
 
 export interface ChatController {
@@ -77,6 +78,7 @@ interface ChatPageProps {
 }
 
 export function ChatPage({ email, modelOptions, chat, onNavigate }: ChatPageProps) {
+  const embed = isMobileAppEmbed()
   const {
     chatCurrency,
     chatProfile,
@@ -734,8 +736,8 @@ export function ChatPage({ email, modelOptions, chat, onNavigate }: ChatPageProp
 
   const renderFinanceCockpitHome = () => {
     return (
-      <div className="flex h-[calc(100vh-1.5rem)] min-h-[680px] min-w-0 flex-col bg-background sm:h-[calc(100vh-2.5rem)] lg:h-[calc(100vh-3.5rem)]">
-        <header className="shrink-0 border-b border-border/70 px-4 py-4 sm:px-6">
+      <div className={chatPageShellClass(embed)} {...(embed ? { 'data-finovai-chat-shell': '' } : {})}>
+        <header className="shrink-0 border-b border-border/70 bg-background px-4 py-4 sm:px-6">
           <div className="mx-auto flex w-full max-w-[1000px] items-center">
             <div className="min-w-0">
               <h1 className="text-xl font-semibold tracking-normal sm:text-2xl">Chat financiero</h1>
@@ -743,7 +745,10 @@ export function ChatPage({ email, modelOptions, chat, onNavigate }: ChatPageProp
           </div>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden" aria-live="polite">
+        <div
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-6 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden"
+          aria-live="polite"
+        >
           <div className="mx-auto flex w-full max-w-[820px] flex-col gap-5">
             {chatMessages.length > 0 ? (
               chatMessages.map((message) => renderDashboardChatMessage(message))
@@ -763,7 +768,10 @@ export function ChatPage({ email, modelOptions, chat, onNavigate }: ChatPageProp
           </div>
         </div>
 
-        <footer className="shrink-0 border-t border-border/70 bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
+        <footer
+          className={cn('shrink-0 border-t border-border/70 bg-background px-4 sm:px-6', embed ? 'py-2' : 'py-3')}
+          {...(embed ? { 'data-finovai-chat-footer': '' } : {})}
+        >
           {renderFinanceChatComposer()}
         </footer>
       </div>

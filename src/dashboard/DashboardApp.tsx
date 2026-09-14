@@ -22,7 +22,7 @@ import { useSaveProfile } from '@finovai/core/react'
 
 import { EmailGate } from './EmailGate'
 import { Rail } from './components/Rail'
-import { LoadErrorScreen, LoadingScreen } from './components/LoadingState'
+import { DashboardFrame, LoadErrorScreen, LoadingScreen } from './components/LoadingState'
 import { AnalysisPage } from './pages/AnalysisPage'
 import { CategoriesPage } from './pages/CategoriesPage'
 import { ChatPage } from './pages/ChatPage'
@@ -42,7 +42,7 @@ import type {
   DashboardTheme,
   PendingChatAnswer,
 } from './lib/types'
-import { FINANCE_APP_SHELL_CLASS } from './lib/styles'
+import { isMobileAppEmbed, notifyNativeApp } from './lib/mobile-app-embed'
 import {
   DASHBOARD_THEME_STORAGE_KEY,
   getDashboardLoadingPreviewEnabled,
@@ -81,6 +81,7 @@ export default function DashboardApp({
   const [showIncomePrompt, setShowIncomePrompt] = useState(false)
   const [incomePromptValue, setIncomePromptValue] = useState('')
   const [incomePromptError, setIncomePromptError] = useState('')
+  const embed = isMobileAppEmbed()
 
   // Chat state lives in the shell: other pages hand questions to it via onAnalyze.
   const [chatInput, setChatInput] = useState('')
@@ -89,6 +90,7 @@ export default function DashboardApp({
   const chatMessagesEndRef = useRef<HTMLDivElement | null>(null)
   const pendingChatQuestionRef = useRef<string | null>(null)
   const announcedLoadStatusRef = useRef<string | null>(null)
+  const embedConnectRedirectRef = useRef(false)
 
   const queryClient = useQueryClient()
   const modelOptions = { previewEnabled, loadingPreviewEnabled, previewEmail, categoryPeriodFilter }
@@ -131,6 +133,11 @@ export default function DashboardApp({
 
   const setActivePage = (nextPage: DashboardPage) => {
     setActivePageState(nextPage)
+    if (embed) {
+      notifyNativeApp({ type: 'navigate', page: nextPage })
+      return
+    }
+
     if (typeof window === 'undefined') return
 
     const nextPath = (previewEnabled || loadingPreviewEnabled) && import.meta.env.DEV
@@ -141,6 +148,27 @@ export default function DashboardApp({
       window.dispatchEvent(new PopStateEvent('popstate'))
     }
   }
+
+  const handleLogout = () => {
+    clearDashboardSession()
+    queryClient.clear()
+    if (embed) {
+      notifyNativeApp({ type: 'logout' })
+      return
+    }
+    onLogout()
+  }
+
+  useEffect(() => {
+    if (!embed || typeof window === 'undefined') return
+    document.documentElement.setAttribute('data-finovai-app', '1')
+    window.__finovaiNavigate = (page: DashboardPage) => {
+      setActivePageState(page)
+    }
+    return () => {
+      document.documentElement.removeAttribute('data-finovai-app')
+    }
+  }, [embed])
 
   useEffect(() => {
     if (email && email !== activeEmail) setActiveEmail(email)
@@ -212,10 +240,11 @@ export default function DashboardApp({
       queryClient.clear()
       setActiveEmail(null)
       setStatus('Tu sesión expiró. Vuelve a entrar con tu correo.')
+      if (embed) notifyNativeApp({ type: 'logout' })
     }
     window.addEventListener('finovai:session-expired', handleSessionExpired)
     return () => window.removeEventListener('finovai:session-expired', handleSessionExpired)
-  }, [queryClient])
+  }, [embed, queryClient])
 
   useEffect(() => {
     if (previewEnabled || loadingPreviewEnabled || !activeEmail) return
@@ -223,6 +252,10 @@ export default function DashboardApp({
     if (credentialsReadyForEmail !== activeEmail) return
     if (activePage !== 'inicio') return
     if (hasConnectedInstitution) return
+    if (embed) {
+      if (embedConnectRedirectRef.current) return
+      embedConnectRedirectRef.current = true
+    }
 
     setActivePage('syncfy')
   }, [
@@ -234,6 +267,7 @@ export default function DashboardApp({
     isLoadingCredentials,
     loadingPreviewEnabled,
     previewEnabled,
+    embed,
   ])
 
   useEffect(() => {
@@ -366,7 +400,7 @@ export default function DashboardApp({
       dashboardTheme={dashboardTheme}
       onNavigate={setActivePage}
       onToggleTheme={toggleDashboardTheme}
-      onLogout={onLogout}
+      onLogout={handleLogout}
     />
   )
 
@@ -377,12 +411,7 @@ export default function DashboardApp({
         rail={rail}
         loadError={loadError}
         onRetry={() => { void transactionsQuery.refetch() }}
-        onSignOut={() => {
-          clearDashboardSession()
-          queryClient.clear()
-          setActiveEmail(null)
-          setStatus('Vuelve a entrar con tu correo.')
-        }}
+        onSignOut={handleLogout}
       />
     )
   }
@@ -393,14 +422,16 @@ export default function DashboardApp({
 
   if (activeEmail && data) {
     return (
-      <main className={cn('finovai-dashboard min-h-screen text-foreground', dashboardTheme === 'dark' && 'dark')}>
-        <div className="min-h-screen p-3 sm:p-5 lg:p-7">
-          <div className={FINANCE_APP_SHELL_CLASS}>
-            {rail}
-
-            <section className={cn('relative min-h-0 min-w-0 bg-background [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', activePage === 'inicio' ? 'overflow-hidden' : 'overflow-y-auto')}>
-              <div className={cn('min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:pb-10', activePage === 'inicio' && 'px-0 py-0 sm:px-0 md:px-0 lg:pb-0')}>
-                {activePage !== 'inicio' ? (
+      <DashboardFrame dashboardTheme={dashboardTheme} rail={rail}>
+            <section className={cn(
+              'relative min-h-0 min-w-0 bg-background [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+              embed || activePage !== 'inicio' ? 'overflow-y-auto' : 'overflow-hidden',
+            )}>
+              <div className={cn(
+                'min-w-0',
+                activePage === 'inicio' ? 'px-0 py-0 sm:px-0 md:px-0 lg:pb-0' : 'px-4 py-5 sm:px-6 lg:px-8 lg:pb-10',
+              )}>
+                {activePage !== 'inicio' && !embed ? (
                   <header className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                       <h1 className="text-2xl font-semibold tracking-normal">{pageMeta.title}</h1>
@@ -490,13 +521,15 @@ export default function DashboardApp({
                       modelOptions={modelOptions}
                       onStatus={setStatus}
                       renderQueryErrorNotice={renderQueryErrorNotice}
+                      showSessionControls={embed}
+                      onToggleTheme={toggleDashboardTheme}
+                      onLogout={handleLogout}
+                      dashboardTheme={dashboardTheme}
                     />
                   ) : null}
                 </div>
               </div>
             </section>
-          </div>
-        </div>
 
         <Dialog
           open={showIncomePrompt}
@@ -551,7 +584,7 @@ export default function DashboardApp({
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </main>
+      </DashboardFrame>
     )
   }
 
@@ -564,6 +597,7 @@ export default function DashboardApp({
       onToggleTheme={toggleDashboardTheme}
       onBackHome={onBackHome}
       onAuthenticated={setActiveEmail}
+      hideBackHome={embed}
     />
   )
 }

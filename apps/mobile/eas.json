@@ -1,0 +1,42 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://finov.ai",
+        "EXPO_PUBLIC_WEB_URL": "https://finov.ai"
+      }
+    },
+    "production": {
+      "autoIncrement": false,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://finov.ai",
+        "EXPO_PUBLIC_WEB_URL": "https://finov.ai"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleId": "sushaantu@finov.ai",
+        "ascAppId": "6809065301",
+        "appleTeamId": "AVKGN6XZ7A",
+        "language": "es-MX",
+        "ascApiKeyPath": "/Users/sushaantu/.asc/keys/AuthKey_TQUU4DW8J8.p8",
+        "ascApiKeyIssuerId": "94930918-4ce3-4386-a9f4-2fb1f1a6bc6c",
+        "ascApiKeyId": "TQUU4DW8J8"
+      }
+    }
+  }
+}

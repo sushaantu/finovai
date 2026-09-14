@@ -53,3 +53,13 @@ export function useSendChatMessage(email: string) {
     retry: 0,
   })
 }
+
+export function useDeleteAccount(email: string) {
+  const client = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => client.deleteAccount(email),
+    onSuccess: () => queryClient.clear(),
+    retry: 0,
+  })
+}

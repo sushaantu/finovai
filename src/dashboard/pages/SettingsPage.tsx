@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Check, Loader2, Mail, UserPlus, WalletCards } from 'lucide-react'
+import { Check, Loader2, LogOut, Mail, Moon, Sun, Trash2, UserPlus, WalletCards } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -15,14 +15,14 @@ import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import type { DashboardResponse, FinancialProfile } from '@finovai/core'
 import { EXPENSE_CATEGORIES, buildCategoryAnalysis } from '@finovai/core'
-import { useInviteSpouse, useSaveProfile } from '@finovai/core/react'
+import { useInviteSpouse, useSaveProfile, useDeleteAccount } from '@finovai/core/react'
 import {
   FINANCE_ARTIFACT_CARD_CLASS,
   FINANCE_ARTIFACT_INSET_CLASS,
   FINANCE_ARTIFACT_TILE_CLASS,
 } from '../lib/styles'
 import { formatCardCurrency, formatDate, moneyInputValue, parseMoneyInput } from '../lib/format'
-import type { ProfileForm } from '../lib/types'
+import type { DashboardTheme, ProfileForm } from '../lib/types'
 import { createPreviewDashboardResponse } from '../lib/preview'
 import { useDashboardModel, type DashboardModelOptions } from '../lib/use-dashboard-model'
 
@@ -31,9 +31,22 @@ interface SettingsPageProps {
   modelOptions: DashboardModelOptions
   onStatus: (message: string) => void
   renderQueryErrorNotice: (message: string, onRetry: () => void) => React.ReactNode
+  showSessionControls?: boolean
+  dashboardTheme?: DashboardTheme
+  onToggleTheme?: () => void
+  onLogout?: () => void
 }
 
-export function SettingsPage({ email, modelOptions, onStatus, renderQueryErrorNotice }: SettingsPageProps) {
+export function SettingsPage({
+  email,
+  modelOptions,
+  onStatus,
+  renderQueryErrorNotice,
+  showSessionControls = false,
+  dashboardTheme,
+  onToggleTheme,
+  onLogout,
+}: SettingsPageProps) {
   const model = useDashboardModel(email, modelOptions)
   const {
     budgetCoveragePercent,
@@ -56,8 +69,10 @@ export function SettingsPage({ email, modelOptions, onStatus, renderQueryErrorNo
 
   const saveProfile = useSaveProfile(email)
   const inviteSpouse = useInviteSpouse(email)
+  const deleteAccount = useDeleteAccount(email)
   const isSavingProfile = saveProfile.isPending
   const isInvitingSpouse = inviteSpouse.isPending
+  const [deleteConfirm, setDeleteConfirm] = useState('')
   const activeEmail = email
   const setStatus = onStatus
   const previewEnabled = modelOptions.previewEnabled
@@ -155,6 +170,28 @@ export function SettingsPage({ email, modelOptions, onStatus, renderQueryErrorNo
     }
   }
 
+  const handleDeleteAccount = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (deleteConfirm.trim().toUpperCase() !== 'ELIMINAR') {
+      setStatus('Escribe ELIMINAR para confirmar.')
+      return
+    }
+    if (previewEnabled) {
+      setStatus('La vista previa no elimina cuentas reales.')
+      return
+    }
+    if (!window.confirm('¿Eliminar tu cuenta de FinovAI? Se borra tu sesión, movimientos y conexiones bancarias. No se puede deshacer.')) {
+      return
+    }
+    try {
+      await deleteAccount.mutateAsync()
+      setDeleteConfirm('')
+      onLogout?.()
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'No pudimos eliminar la cuenta.')
+    }
+  }
+
   return (
     <Card className={FINANCE_ARTIFACT_CARD_CLASS}>
       <CardHeader>
@@ -180,6 +217,19 @@ export function SettingsPage({ email, modelOptions, onStatus, renderQueryErrorNo
             </p>
           </div>
         </div>
+
+        {showSessionControls ? (
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={onToggleTheme}>
+              {dashboardTheme === 'dark' ? <Sun data-icon="inline-start" /> : <Moon data-icon="inline-start" />}
+              {dashboardTheme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+            </Button>
+            <Button type="button" variant="outline" onClick={onLogout}>
+              <LogOut data-icon="inline-start" />
+              Cerrar sesión
+            </Button>
+          </div>
+        ) : null}
 
         <form className={cn(FINANCE_ARTIFACT_TILE_CLASS, 'overflow-hidden p-0')} onSubmit={handleProfileSubmit}>
           <div className="border-b border-border/70 p-4">
@@ -356,6 +406,44 @@ export function SettingsPage({ email, modelOptions, onStatus, renderQueryErrorNo
                   Todavía no hay invitaciones enviadas.
                 </div>
               )}
+            </div>
+          </div>
+        </form>
+
+        <form className={FINANCE_ARTIFACT_TILE_CLASS} onSubmit={handleDeleteAccount}>
+          <div className="grid gap-4">
+            <div className="flex items-start gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-rose-500/10 text-rose-700 dark:text-rose-300">
+                <Trash2 className="size-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium">Eliminar cuenta</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Se borra tu cuenta, tus movimientos y las conexiones bancarias. No se puede deshacer.
+                </p>
+              </div>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="flex min-w-0 flex-col gap-2">
+                <Label htmlFor="delete-account-confirm">Escribe ELIMINAR para confirmar</Label>
+                <Input
+                  id="delete-account-confirm"
+                  value={deleteConfirm}
+                  onChange={(event) => setDeleteConfirm(event.target.value)}
+                  placeholder="ELIMINAR"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                />
+              </div>
+              <Button
+                type="submit"
+                variant="destructive"
+                className="self-end"
+                disabled={deleteAccount.isPending || deleteConfirm.trim().toUpperCase() !== 'ELIMINAR'}
+              >
+                {deleteAccount.isPending ? <Loader2 className="size-4 animate-spin" /> : <Trash2 data-icon="inline-start" />}
+                Eliminar cuenta
+              </Button>
             </div>
           </div>
         </form>

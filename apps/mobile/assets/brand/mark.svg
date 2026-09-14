@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 428 196" fill="none">
+  <defs>
+    <linearGradient id="finovai" x1="9" y1="9" x2="418" y2="9" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2B7AE8" />
+      <stop offset="0.5" stop-color="#00D4AA" />
+      <stop offset="1" stop-color="#2B7AE8" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M221.86 110.385C221.86 22.3852 333.86 -25.6148 393.86 38.3852C453.86 102.385 393.86 190.385 341.86 150.385C309.86 126.385 221.86 110.385 221.86 110.385ZM221.86 110.385C221.86 110.385 133.86 94.3852 93.86 70.3852C33.86 22.3852 -26.14 102.385 33.86 158.385C93.86 214.385 221.86 182.385 221.86 110.385Z"
+    stroke="url(#finovai)"
+    stroke-width="26"
+    stroke-linejoin="round"
+  />
+</svg>

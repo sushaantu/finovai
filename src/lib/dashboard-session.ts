@@ -1,9 +1,14 @@
-import { DASHBOARD_SECRET_HEADER, type SessionStore } from '@finovai/core'
+import {
+  DASHBOARD_SECRET_HEADER,
+  SESSION_EMAIL_KEY,
+  SESSION_SECRET_KEY,
+  type SessionStore,
+} from '@finovai/core'
 
-export { DASHBOARD_SECRET_HEADER }
+export { DASHBOARD_SECRET_HEADER, SESSION_EMAIL_KEY as DASHBOARD_EMAIL_STORAGE_KEY, SESSION_SECRET_KEY as DASHBOARD_SECRET_STORAGE_KEY }
 
-export const DASHBOARD_EMAIL_STORAGE_KEY = 'finovai_signup_email'
-export const DASHBOARD_SECRET_STORAGE_KEY = 'finovai_dashboard_secret'
+const DASHBOARD_EMAIL_STORAGE_KEY = SESSION_EMAIL_KEY
+const DASHBOARD_SECRET_STORAGE_KEY = SESSION_SECRET_KEY
 const LOCAL_DASHBOARD_SECRET = 'local-dev-session'
 
 export function getStoredDashboardEmail() {

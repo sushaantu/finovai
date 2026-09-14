@@ -39,6 +39,7 @@ interface EmailGateProps {
   onToggleTheme: () => void
   onBackHome: () => void
   onAuthenticated: (email: string) => void
+  hideBackHome?: boolean
 }
 
 /** Logged-out dashboard: email + one-time code, both through the core client. */
@@ -50,6 +51,7 @@ export function EmailGate({
   onToggleTheme,
   onBackHome,
   onAuthenticated,
+  hideBackHome = false,
 }: EmailGateProps) {
   const [emailInput, setEmailInput] = useState(initialEmail)
   const [pendingLoginEmail, setPendingLoginEmail] = useState('')
@@ -125,6 +127,7 @@ export function EmailGate({
               >
                 {dashboardTheme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
               </button>
+              {hideBackHome ? null : (
               <button
                 type="button"
                 aria-label="Volver"
@@ -134,6 +137,7 @@ export function EmailGate({
               >
                 <ArrowLeft className="size-4" />
               </button>
+              )}
             </div>
           </aside>
 
