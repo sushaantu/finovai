@@ -194,6 +194,10 @@ Vite proxy forwards `/api/*` requests to the worker.
 - [ ] Improve AI responses quality
 
 ### Phase 3: Real-Time Features
+- [x] Manual purchase upload schema (D1)
+- [x] Authenticated purchase import endpoint
+- [ ] Manual purchase review/edit UI
+- [ ] AI category cleanup and duplicate detection
 - [ ] Durable Objects for WebSocket connections
 - [ ] Typing indicators
 - [ ] Online/offline presence
@@ -216,7 +220,7 @@ Vite proxy forwards `/api/*` requests to the worker.
 - [ ] Detailed financial reports
 - [ ] Goal tracking
 - [ ] Budget categories
-- [ ] Bank connection (Plaid/Belvo)
+- [ ] Optional bank connection only if manual upload proves retention
 - [ ] Subscription model
 
 ---

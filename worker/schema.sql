@@ -131,6 +131,37 @@ CREATE TABLE IF NOT EXISTS sessions (
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+-- Manual purchase uploads: each user-controlled CSV/paste import.
+CREATE TABLE IF NOT EXISTS purchase_uploads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  source TEXT DEFAULT 'manual_upload',
+  upload_name TEXT,
+  purchase_count INTEGER DEFAULT 0,
+  total_amount REAL DEFAULT 0,
+  currency TEXT DEFAULT 'MXN',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Purchases entered or uploaded by users. Amounts are stored as positive expense values.
+CREATE TABLE IF NOT EXISTS purchases (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  upload_id INTEGER,
+  purchase_date TEXT NOT NULL,
+  description TEXT NOT NULL,
+  merchant TEXT,
+  category TEXT,
+  amount REAL NOT NULL,
+  currency TEXT DEFAULT 'MXN',
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (upload_id) REFERENCES purchase_uploads(id)
+);
+
 -- =====================
 -- INDEXES
 -- =====================
@@ -172,3 +203,9 @@ CREATE INDEX IF NOT EXISTS idx_otp_expires ON otp_verifications(expires_at);
 CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+
+-- Purchase indexes
+CREATE INDEX IF NOT EXISTS idx_purchase_uploads_user ON purchase_uploads(user_id);
+CREATE INDEX IF NOT EXISTS idx_purchases_user_date ON purchases(user_id, purchase_date);
+CREATE INDEX IF NOT EXISTS idx_purchases_upload ON purchases(upload_id);
+CREATE INDEX IF NOT EXISTS idx_purchases_category ON purchases(user_id, category);

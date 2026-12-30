@@ -25,13 +25,24 @@ export default function Features() {
     {
       icon: (
         <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+        </svg>
+      ),
+      title: "Carga manual de compras",
+      description: "Sube un CSV, pega un extracto o registra compras manuales. El MVP funciona sin pagar agregadores bancarios.",
+      gradient: "from-emerald-500/20 to-emerald-500/5",
+      iconColor: "text-emerald-400",
+    },
+    {
+      icon: (
+        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
       ),
       title: "Índice de Orden Financiero",
-      description: "Tu score de 0-100 que mide qué tan ordenadas están tus finanzas. Trackea tu progreso mes a mes.",
-      gradient: "from-emerald-500/20 to-emerald-500/5",
-      iconColor: "text-emerald-400",
+      description: "Tu score de 0-100 se calcula con tus hábitos y compras cargadas. Trackea tu progreso mes a mes.",
+      gradient: "from-teal-500/20 to-teal-500/5",
+      iconColor: "text-teal-400",
     },
     {
       icon: (
@@ -40,7 +51,7 @@ export default function Features() {
         </svg>
       ),
       title: "Pregúntale a FinovAI",
-      description: "Tu asesor financiero 24/7. Pregunta lo que sea sobre tus finanzas y recibe respuestas personalizadas.",
+      description: "Tu asesor financiero 24/7. Pregunta sobre tus categorías, fugas y decisiones usando los datos que subiste.",
       gradient: "from-violet-500/20 to-violet-500/5",
       iconColor: "text-violet-400",
     },
@@ -61,8 +72,8 @@ export default function Features() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
       ),
-      title: "Alertas inteligentes",
-      description: "Te avisamos cuando algo no cuadra: gastos inusuales, oportunidades de ahorro, fechas importantes.",
+      title: "Revisión mensual",
+      description: "Como la carga es manual, el producto te guía a revisar cada mes qué cambió y qué conviene ajustar.",
       gradient: "from-rose-500/20 to-rose-500/5",
       iconColor: "text-rose-400",
     },
@@ -83,8 +94,8 @@ export default function Features() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
       ),
-      title: "Contenido educativo",
-      description: "Aprende sobre finanzas personales con guías prácticas y lecciones diseñadas para ti.",
+      title: "Privacidad práctica",
+      description: "No pedimos usuario ni contraseña bancaria. Tú decides qué compras compartir y cuándo actualizar tus datos.",
       gradient: "from-indigo-500/20 to-indigo-500/5",
       iconColor: "text-indigo-400",
     },
@@ -108,7 +119,7 @@ export default function Features() {
             en un solo lugar
           </p>
           <p className="text-lg text-[--color-text-muted] mt-6 max-w-xl mx-auto">
-            Herramientas diseñadas para darte claridad, control y confianza sobre tu dinero.
+            Herramientas diseñadas alrededor de una realidad simple: primero cargamos buenos datos, luego damos mejores respuestas.
           </p>
         </div>
 

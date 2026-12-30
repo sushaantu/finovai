@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'motion/react'
 import { Button } from '@/components/ui/button'
-import { ChevronRight, ArrowDown, Shield, Sparkles } from 'lucide-react'
+import { ChevronRight, ArrowDown, Shield, Sparkles, FileUp } from 'lucide-react'
 import { IPhoneMockup } from 'react-device-mockup'
 
 interface HeroProps {
@@ -55,7 +55,7 @@ export default function Hero({ onChatOpen }: HeroProps) {
               >
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm text-emerald-400">
                   <Sparkles className="size-3.5 sm:size-4" />
-                  Tu asesor financiero con IA
+                  IA financiera con tus compras
                 </span>
               </motion.div>
 
@@ -94,8 +94,8 @@ export default function Hero({ onChatOpen }: HeroProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
               >
-                FinovAI te ayuda a entender tus finanzas, crear estructura y, cuando estés listo, invertir con claridad.
-                <span className="text-zinc-300"> Sin humo, con proceso.</span>
+                Sube tus compras manualmente y FinovAI las convierte en claridad: hábitos, categorías, margen y próximos pasos.
+                <span className="text-zinc-300"> Sin conectar tu banco.</span>
               </motion.p>
 
               {/* CTAs */}
@@ -135,14 +135,12 @@ export default function Hero({ onChatOpen }: HeroProps) {
               >
                 <span className="flex items-center gap-2 text-zinc-500">
                   <Shield className="size-4 text-emerald-500" />
-                  Datos protegidos
+                  Sin credenciales bancarias
                 </span>
                 <span className="size-1 rounded-full bg-zinc-700" />
                 <span className="flex items-center gap-2 text-zinc-500">
-                  <svg className="size-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  Gratis para empezar
+                  <FileUp className="size-4 text-emerald-500" />
+                  CSV o carga manual
                 </span>
               </motion.div>
 
@@ -194,15 +192,15 @@ export default function Hero({ onChatOpen }: HeroProps) {
                       {/* Financial Index Card */}
                       <div className="rounded-2xl border border-white/5 bg-gradient-to-br from-white/5 to-transparent p-4">
                         <div className="mb-3 flex items-center justify-between">
-                          <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Tu Índice Financiero</p>
+                          <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Compras cargadas</p>
                           <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold text-emerald-400">
                             +12 pts
                           </span>
                         </div>
 
                         <div className="mb-1 flex items-baseline gap-1">
-                          <span className="text-4xl font-semibold tabular-nums text-emerald-400">73</span>
-                          <span className="text-xs text-zinc-500">/ 100</span>
+                          <span className="text-4xl font-semibold tabular-nums text-emerald-400">128</span>
+                          <span className="text-xs text-zinc-500">compras</span>
                         </div>
 
                         {/* Animated chart */}
@@ -229,7 +227,7 @@ export default function Hero({ onChatOpen }: HeroProps) {
                             <p className="mt-0.5 text-sm font-semibold text-white">$2,450</p>
                           </div>
                           <div>
-                            <p className="text-[9px] uppercase tracking-wider text-zinc-500">Ahorro</p>
+                            <p className="text-[9px] uppercase tracking-wider text-zinc-500">Margen</p>
                             <p className="mt-0.5 text-sm font-semibold text-emerald-400">$580</p>
                           </div>
                         </div>
@@ -246,7 +244,7 @@ export default function Hero({ onChatOpen }: HeroProps) {
                             <div>
                               <p className="text-xs font-medium text-violet-300">FinovAI dice:</p>
                               <p className="mt-0.5 text-[10px] leading-relaxed text-zinc-400">
-                                Podrías ahorrar $100 más reduciendo suscripciones.
+                                Tus suscripciones subieron 18% este mes.
                               </p>
                             </div>
                           </div>
@@ -256,7 +254,7 @@ export default function Hero({ onChatOpen }: HeroProps) {
                       {/* Quick actions - pinned to bottom */}
                       <div className="flex gap-2">
                         <div className="flex-1 rounded-xl border border-white/5 bg-white/5 py-3 text-center">
-                          <span className="text-[10px] text-zinc-400">Ver gastos</span>
+                          <span className="text-[10px] text-zinc-400">Subir CSV</span>
                         </div>
                         <div className="flex-1 rounded-xl border border-emerald-500/20 bg-emerald-500/10 py-3 text-center">
                           <span className="text-[10px] font-medium text-emerald-400">Preguntar</span>

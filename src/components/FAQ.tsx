@@ -7,7 +7,11 @@ const FAQS = [
   },
   {
     question: '¿Mis datos están seguros?',
-    answer: 'Absolutamente. Usamos encriptación de grado bancario, solo acceso de lectura, nunca almacenamos contraseñas y jamás vendemos tu información.',
+    answer: 'Sí. En esta versión no pedimos credenciales bancarias ni conectamos tu banco. Solo trabajamos con las compras que decides subir manualmente.',
+  },
+  {
+    question: '¿Cómo cargo mis compras?',
+    answer: 'Puedes subir un CSV o pegar una tabla con fecha, descripción, monto, categoría y comercio. Si faltan categorías, FinovAI puede ayudarte a ordenarlas después.',
   },
   {
     question: '¿Necesito saber de finanzas para usar FinovAI?',
@@ -15,11 +19,11 @@ const FAQS = [
   },
   {
     question: '¿FinovAI me dice en qué invertir?',
-    answer: 'Primero te ayudamos a ordenar tu casa financiera. Cuando tengas margen real, nuestro asesor IA te orienta según tu perfil.',
+    answer: 'Primero te ayudamos a ordenar tu casa financiera con tus compras reales. Cuando tengas margen real, nuestro asesor IA te orienta según tu perfil.',
   },
   {
-    question: '¿En qué países está disponible?',
-    answer: 'México, Colombia, Chile, Perú, Brasil y Argentina. Pronto más países de Latinoamérica.',
+    question: '¿Necesito conectar mi banco?',
+    answer: 'No. Por costo y simplicidad, el MVP está diseñado para carga manual. Una conexión bancaria puede venir después si el uso lo justifica.',
   },
   {
     question: '¿Cómo es diferente de otras apps de finanzas?',

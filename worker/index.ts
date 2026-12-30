@@ -13,6 +13,8 @@ interface Message {
   content: string
 }
 
+const WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8'
+
 interface User {
   id: number
   phone: string
@@ -39,6 +41,34 @@ interface QuizQuestion {
   id: string
   text: string
   options: { value: number; label: string }[]
+}
+
+interface PurchaseInput {
+  date?: string
+  purchaseDate?: string
+  description?: string
+  merchant?: string
+  category?: string
+  amount?: number | string
+  currency?: string
+  notes?: string
+}
+
+interface PurchaseImportRequest {
+  source?: string
+  uploadName?: string
+  currency?: string
+  purchases?: PurchaseInput[]
+}
+
+interface NormalizedPurchase {
+  purchaseDate: string
+  description: string
+  merchant: string | null
+  category: string | null
+  amount: number
+  currency: string
+  notes: string | null
 }
 
 // =====================
@@ -226,6 +256,157 @@ function getAuthToken(request: Request): string | null {
   return null
 }
 
+function normalizeCurrency(value?: string): string {
+  const currency = value?.trim().toUpperCase()
+  return currency && /^[A-Z]{3}$/.test(currency) ? currency : 'MXN'
+}
+
+function normalizePurchaseDate(value?: string): string {
+  const trimmed = value?.trim() || ''
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed
+
+  const match = trimmed.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/)
+  if (!match) return ''
+
+  const day = Number(match[1])
+  const month = Number(match[2])
+  const rawYear = Number(match[3])
+  const year = rawYear < 100 ? 2000 + rawYear : rawYear
+  const date = new Date(Date.UTC(year, month - 1, day))
+
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return ''
+  }
+
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+function parsePurchaseAmount(value: number | string | undefined): number {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? Math.abs(value) : Number.NaN
+  }
+
+  const compactValue = value
+    ?.trim()
+    .replace(/\s/g, '')
+    .replace(/[^\d,.-]/g, '') || ''
+
+  if (!compactValue) return Number.NaN
+
+  const commaIndex = compactValue.lastIndexOf(',')
+  const dotIndex = compactValue.lastIndexOf('.')
+  const normalized =
+    commaIndex > dotIndex
+      ? compactValue.replace(/\./g, '').replace(',', '.')
+      : compactValue.replace(/,/g, '')
+
+  return Math.abs(Number(normalized))
+}
+
+function normalizePurchaseInput(input: PurchaseInput, index: number, fallbackCurrency: string): NormalizedPurchase {
+  const purchaseDate = normalizePurchaseDate(input.purchaseDate || input.date)
+  const description = input.description?.trim()
+  const amount = parsePurchaseAmount(input.amount)
+
+  if (!purchaseDate || !description || !Number.isFinite(amount) || amount <= 0) {
+    throw new Error(`La compra ${index + 1} necesita fecha, descripcion y monto valido`)
+  }
+
+  return {
+    purchaseDate,
+    description: description.slice(0, 240),
+    merchant: input.merchant?.trim().slice(0, 120) || null,
+    category: input.category?.trim().slice(0, 80) || null,
+    amount,
+    currency: normalizeCurrency(input.currency || fallbackCurrency),
+    notes: input.notes?.trim().slice(0, 500) || null,
+  }
+}
+
+async function getPurchaseSummary(env: Env, userId: number) {
+  const [summary, categories, recent, uploads] = await Promise.all([
+    env.DB.prepare(
+      `SELECT COUNT(*) as count, COALESCE(SUM(amount), 0) as total
+       FROM purchases
+       WHERE user_id = ?`
+    )
+      .bind(userId)
+      .first<{ count: number; total: number }>(),
+    env.DB.prepare(
+      `SELECT COALESCE(category, 'Sin categoria') as category, COUNT(*) as count, COALESCE(SUM(amount), 0) as total
+       FROM purchases
+       WHERE user_id = ?
+       GROUP BY COALESCE(category, 'Sin categoria')
+       ORDER BY total DESC
+       LIMIT 8`
+    )
+      .bind(userId)
+      .all<{ category: string; count: number; total: number }>(),
+    env.DB.prepare(
+      `SELECT purchase_date, description, merchant, category, amount, currency
+       FROM purchases
+       WHERE user_id = ?
+       ORDER BY purchase_date DESC, id DESC
+       LIMIT 12`
+    )
+      .bind(userId)
+      .all<{
+        purchase_date: string
+        description: string
+        merchant: string | null
+        category: string | null
+        amount: number
+        currency: string
+      }>(),
+    env.DB.prepare(
+      `SELECT id, source, upload_name, purchase_count, total_amount, currency, created_at
+       FROM purchase_uploads
+       WHERE user_id = ?
+       ORDER BY created_at DESC
+       LIMIT 5`
+    )
+      .bind(userId)
+      .all(),
+  ])
+
+  return {
+    count: Number(summary?.count || 0),
+    total: Number(summary?.total || 0),
+    categories: categories.results,
+    recent: recent.results,
+    uploads: uploads.results,
+  }
+}
+
+async function getPurchaseContext(env: Env, userId: number): Promise<string> {
+  const summary = await getPurchaseSummary(env, userId)
+
+  if (summary.count === 0) {
+    return 'El usuario todavía no ha cargado compras manuales.'
+  }
+
+  const categoryLines = summary.categories
+    .map((category) => `- ${category.category}: ${category.count} compras, ${category.total} MXN`)
+    .join('\n')
+
+  const recentLines = summary.recent
+    .map((purchase) => `- ${purchase.purchase_date}: ${purchase.description}, ${purchase.amount} ${purchase.currency}${purchase.category ? `, ${purchase.category}` : ''}`)
+    .join('\n')
+
+  return `Compras manuales disponibles:
+Total cargado: ${summary.count} compras, ${summary.total} MXN.
+
+Categorias principales:
+${categoryLines || '- Sin categorias'}
+
+Compras recientes:
+${recentLines || '- Sin compras recientes'}`
+}
+
 // =====================
 // QUIZ STATE MANAGEMENT
 // =====================
@@ -313,9 +494,11 @@ IMPORTANTE:
 - NO des consejos de inversión específicos
 - NO prometas rendimientos
 - NO uses jerga financiera compleja
+- NO asumas conexión bancaria automática o información en tiempo real
 - SÍ valida sus preocupaciones
 - SÍ muestra que hay solución
 - SÍ explica que el orden viene antes de invertir
+- SÍ trabaja con compras cargadas manualmente por el usuario cuando existan
 
 Responde siempre en español. Mantén las respuestas concisas (2-4 párrafos máximo).`
 
@@ -538,6 +721,99 @@ async function handleAPI(request: Request, env: Env, url: URL): Promise<Response
       }
 
       return json({ success: true })
+    }
+
+    // =====================
+    // PURCHASE ENDPOINTS
+    // =====================
+
+    if (url.pathname === '/api/purchases/import' && request.method === 'POST') {
+      const token = getAuthToken(request)
+      if (!token) return error('No autorizado', 401)
+
+      const user = await getSessionUser(env, token)
+      if (!user) return error('Sesion invalida', 401)
+
+      const body = (await request.json()) as PurchaseImportRequest
+
+      if (!Array.isArray(body.purchases) || body.purchases.length === 0) {
+        return error('Incluye al menos una compra para importar')
+      }
+
+      if (body.purchases.length > 300) {
+        return error('Importa maximo 300 compras por carga')
+      }
+
+      const fallbackCurrency = normalizeCurrency(body.currency)
+      let purchases: NormalizedPurchase[]
+
+      try {
+        purchases = body.purchases.map((purchase, index) =>
+          normalizePurchaseInput(purchase, index, fallbackCurrency)
+        )
+      } catch (validationError) {
+        return error(validationError instanceof Error ? validationError.message : 'Compras invalidas')
+      }
+
+      const totalAmount = purchases.reduce((sum, purchase) => sum + purchase.amount, 0)
+      const source = (body.source?.trim() || 'manual_upload').slice(0, 80)
+      const uploadName = body.uploadName?.trim().slice(0, 160) || null
+      let uploadId: number | null = null
+
+      try {
+        const uploadResult = await env.DB.prepare(
+          `INSERT INTO purchase_uploads (user_id, source, upload_name, purchase_count, total_amount, currency, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`
+        )
+          .bind(user.id, source, uploadName, purchases.length, totalAmount, fallbackCurrency)
+          .run()
+
+        uploadId = Number(uploadResult.meta.last_row_id)
+
+        const insertStatements = purchases.map((purchase) =>
+          env.DB.prepare(
+            `INSERT INTO purchases (user_id, upload_id, purchase_date, description, merchant, category, amount, currency, notes, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
+          )
+            .bind(
+              user.id,
+              uploadId,
+              purchase.purchaseDate,
+              purchase.description,
+              purchase.merchant,
+              purchase.category,
+              purchase.amount,
+              purchase.currency,
+              purchase.notes
+            )
+        )
+
+        await env.DB.batch(insertStatements)
+      } catch (importError) {
+        if (uploadId) {
+          await env.DB.prepare(`DELETE FROM purchase_uploads WHERE id = ? AND user_id = ?`)
+            .bind(uploadId, user.id)
+            .run()
+        }
+        throw importError
+      }
+
+      return json({
+        success: true,
+        uploadId,
+        importedCount: purchases.length,
+        totalAmount,
+      })
+    }
+
+    if (url.pathname === '/api/purchases/summary' && request.method === 'GET') {
+      const token = getAuthToken(request)
+      if (!token) return error('No autorizado', 401)
+
+      const user = await getSessionUser(env, token)
+      if (!user) return error('Sesion invalida', 401)
+
+      return json(await getPurchaseSummary(env, user.id))
     }
 
     // =====================
@@ -912,15 +1188,16 @@ async function handleAPI(request: Request, env: Env, url: URL): Promise<Response
             .bind(conversationId)
             .all<{ sender_type: string; content: string }>()
 
+          const purchaseContext = await getPurchaseContext(env, user.id)
           const messagesForAI = [
-            { role: 'system' as const, content: SYSTEM_PROMPT },
+            { role: 'system' as const, content: `${SYSTEM_PROMPT}\n\nDATOS DEL USUARIO:\n${purchaseContext}` },
             ...history.results.reverse().map((m) => ({
               role: (m.sender_type === 'ai' ? 'assistant' : 'user') as 'assistant' | 'user',
               content: m.content,
             })),
           ]
 
-          const aiResponse = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+          const aiResponse = await env.AI.run(WORKERS_AI_MODEL, {
             messages: messagesForAI,
             max_tokens: 500,
           })
@@ -976,7 +1253,7 @@ async function handleAPI(request: Request, env: Env, url: URL): Promise<Response
         ...messages.map((m) => ({ role: m.role, content: m.content })),
       ]
 
-      const response = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+      const response = await env.AI.run(WORKERS_AI_MODEL, {
         messages: messagesWithSystem,
         max_tokens: 500,
       })

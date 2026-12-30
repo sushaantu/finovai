@@ -32,7 +32,9 @@ const INITIAL_MESSAGE: Message = {
 
 Estoy aquí para ayudarte a entender tu situación financiera actual y ver cómo podemos ayudarte a ordenar tu casa financiera.
 
-¿Te gustaría conocer tu Índice Financiero? Es un diagnóstico rápido de 5 preguntas.`,
+Puedes empezar con un diagnóstico rápido o cargar tus compras manualmente para que la conversación use datos reales.
+
+¿Te gustaría conocer tu Índice Financiero? Son 5 preguntas.`,
 }
 
 interface QuizButtonOption {
@@ -466,10 +468,6 @@ export default function ChatSidebar({ isOpen, onClose }: ChatSidebarProps) {
       setView('list')
       fetchConversations()
     }
-  }
-
-  const formatTime = (date: Date) => {
-    return date.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })
   }
 
   return (

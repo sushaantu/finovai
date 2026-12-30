@@ -40,7 +40,9 @@ const INITIAL_AI_MESSAGE = `¡Hola! Soy el asistente de FinovAI.
 
 Estoy aquí para ayudarte a entender tu situación financiera actual y ver cómo podemos ayudarte a ordenar tu casa financiera.
 
-¿Te gustaría conocer tu Índice Financiero? Es un diagnóstico rápido de 5 preguntas.`
+Puedes empezar con un diagnóstico rápido o cargar tus compras manualmente para que la conversación use datos reales.
+
+¿Te gustaría conocer tu Índice Financiero? Son 5 preguntas.`
 
 const INITIAL_BUTTONS: ButtonOption[] = [
   { label: '✨ Sí, vamos', value: 'start_quiz', variant: 'primary' },
@@ -57,7 +59,6 @@ export default function MessageThread({
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isSending, setIsSending] = useState(false)
-  const [hasMore, setHasMore] = useState(false)
   const [activeButtons, setActiveButtons] = useState<ButtonOption[] | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -83,7 +84,6 @@ export default function MessageThread({
       if (response.ok) {
         const data = await response.json()
         setMessages(data.messages)
-        setHasMore(data.hasMore)
 
         // If no messages, show initial AI greeting with buttons
         if (data.messages.length === 0) {

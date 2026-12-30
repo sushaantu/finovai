@@ -3,6 +3,7 @@ import { AuthProvider } from './hooks/useAuth'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Journey from './components/Journey'
+import ManualUpload from './components/ManualUpload'
 import Features from './components/Features'
 import FAQ from './components/FAQ'
 import CTA from './components/CTA'
@@ -26,6 +27,9 @@ function App() {
 
       {/* Journey - How it works */}
       <Journey />
+
+      {/* Manual purchase upload */}
+      <ManualUpload />
 
       {/* Features grid */}
       <Features />

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '@/hooks/useAuth'
 import { AuthFlow } from '@/components/auth'
-import { User, LogOut, ChevronDown } from 'lucide-react'
+import { LogOut, ChevronDown } from 'lucide-react'
 
 interface NavbarProps {
   onChatOpen: () => void
@@ -12,7 +12,7 @@ export default function Navbar({ onChatOpen }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isAuthOpen, setIsAuthOpen] = useState(false)
   const [isAccountOpen, setIsAccountOpen] = useState(false)
-  const { user, isAuthenticated, logout, isLoading } = useAuth()
+  const { user, isAuthenticated, logout } = useAuth()
   const accountRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -51,6 +51,9 @@ export default function Navbar({ onChatOpen }: NavbarProps) {
         <div className="hidden md:flex items-center gap-8">
           <a href="#como-funciona" className="text-sm text-[--color-text-muted] hover:text-[--color-text] transition-colors duration-300 focus-visible:outline-none focus-visible:underline">
             Cómo funciona
+          </a>
+          <a href="#cargar-compras" className="text-sm text-[--color-text-muted] hover:text-[--color-text] transition-colors duration-300 focus-visible:outline-none focus-visible:underline">
+            Cargar compras
           </a>
           <a href="#caracteristicas" className="text-sm text-[--color-text-muted] hover:text-[--color-text] transition-colors duration-300 focus-visible:outline-none focus-visible:underline">
             Características
@@ -144,6 +147,9 @@ export default function Navbar({ onChatOpen }: NavbarProps) {
         <div className="md:hidden max-w-7xl mx-auto mt-2 px-6 py-5 space-y-4 bg-white/[0.08] backdrop-blur-2xl rounded-2xl border border-white/[0.15] shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
           <a href="#como-funciona" className="block text-[--color-text-muted] hover:text-[--color-text] transition-colors duration-300 py-2">
             Cómo funciona
+          </a>
+          <a href="#cargar-compras" className="block text-[--color-text-muted] hover:text-[--color-text] transition-colors duration-300 py-2">
+            Cargar compras
           </a>
           <a href="#caracteristicas" className="block text-[--color-text-muted] hover:text-[--color-text] transition-colors duration-300 py-2">
             Características

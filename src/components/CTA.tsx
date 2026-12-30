@@ -58,7 +58,7 @@ export default function CTA({ onChatOpen }: CTAProps) {
 
             {/* Description */}
             <p className={`text-lg text-[--color-text-muted] mb-12 max-w-lg mx-auto mt-6 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ transitionDelay: '400ms' }}>
-              Empieza ordenando tu casa financiera. Nuestro asesor IA te guiará en tu diagnóstico inicial.
+              Empieza con una carga manual de compras. Nuestro asesor IA te guiará en tu diagnóstico inicial.
             </p>
 
             {/* CTA Button */}
@@ -76,14 +76,14 @@ export default function CTA({ onChatOpen }: CTAProps) {
 
             {/* Trust note */}
             <p className={`text-sm text-[--color-text-dim] mt-6 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ transitionDelay: '600ms' }}>
-              Sin tarjeta de crédito • Gratis para empezar
+              Sin tarjeta de crédito • Sin conectar tu banco
             </p>
 
             {/* Trust badges */}
             <div className={`flex flex-wrap justify-center gap-2 md:gap-6 mt-10 text-sm text-[--color-text-dim] transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ transitionDelay: '700ms' }}>
               <span className="px-4 py-2 rounded-full bg-white/5 border border-white/5">Con dato, no con vibes</span>
-              <span className="px-4 py-2 rounded-full bg-white/5 border border-white/5">Plan {">"} impulso</span>
-              <span className="px-4 py-2 rounded-full bg-white/5 border border-white/5">Menos ruido, más proceso</span>
+              <span className="px-4 py-2 rounded-full bg-white/5 border border-white/5">CSV primero</span>
+              <span className="px-4 py-2 rounded-full bg-white/5 border border-white/5">Menos costo, más proceso</span>
             </div>
           </div>
         </div>
